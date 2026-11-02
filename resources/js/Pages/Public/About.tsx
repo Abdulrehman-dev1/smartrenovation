@@ -43,6 +43,27 @@ export default function About({ about, team }: Props) {
 
                 <article className="about-body" dangerouslySetInnerHTML={{ __html: about.html }} />
 
+                <section className="about-founder-message" id="founder-message" aria-labelledby="founder-message-title">
+                    <div className="about-founder-message__head">
+                        <span className="eyebrow">Message from the Founder</span>
+                        <h2 id="founder-message-title" className="about-founder-message__title">
+                            Marco Tedeschi
+                        </h2>
+                        <p className="about-founder-message__role">CEO &amp; Founder</p>
+                    </div>
+                    <figure className="about-founder-message__media">
+                        <video
+                            className="about-founder-message__video"
+                            controls
+                            playsInline
+                            preload="metadata"
+                            poster="/assets/video/founder-poster.jpg"
+                        >
+                            <source src="/assets/video/founder-message.mp4" type="video/mp4" />
+                        </video>
+                    </figure>
+                </section>
+
                 <section className="team" id="team">
                     <div className="team__head">
                         <span className="eyebrow">The Team</span>
