@@ -1,5 +1,7 @@
+import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal';
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { dropZoneClass, useFileDrop } from '@/lib/fileDrop';
 import {
     GALLERY_ACCEPT,
     IMAGE_ACCEPT,
@@ -99,6 +101,7 @@ function GalleryPanel({
     inputRef: RefObject<HTMLInputElement>;
 }) {
     const selectedCount = items.filter((i) => selected.has(i.path)).length;
+    const { dragging, dropProps } = useFileDrop((files) => onUpload(files), busy);
     const sections = manageRooms
         ? groupByRoom(items, imageRooms)
         : [{ room: '', items: items.map((item, index) => ({ item, index })) }];
@@ -180,7 +183,12 @@ function GalleryPanel({
                 </div>
             )}
 
-            <div className="p-4">
+            <div className={`relative p-4 ${dropZoneClass(dragging)}`} {...dropProps}>
+                {dragging && (
+                    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/75 text-sm font-medium text-slate-800">
+                        Drop to upload
+                    </div>
+                )}
                 {busy && (
                     <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
                         <div className="h-full rounded-full bg-slate-900 transition-all" style={{ width: `${progress}%` }} />
@@ -365,6 +373,10 @@ export default function ProjectDualGallery({
     const [posterPrompt, setPosterPrompt] = useState<{
         collection: 'gallery' | 'gallery_hidden';
         slots: UploadSlot[];
+    } | null>(null);
+    const [pendingDelete, setPendingDelete] = useState<{
+        collection: 'gallery' | 'gallery_hidden';
+        path: string;
     } | null>(null);
     const galleryInputRef = useRef<HTMLInputElement>(null);
     const hiddenInputRef = useRef<HTMLInputElement>(null);
@@ -688,7 +700,7 @@ export default function ProjectDualGallery({
                 onSelectAll={() => setSelectedGallery(new Set(galleryItems.map((i) => i.path)))}
                 onClear={() => setSelectedGallery(new Set())}
                 onUpload={(files) => upload('gallery', files)}
-                onRemove={(path) => remove('gallery', path)}
+                onRemove={(path) => setPendingDelete({ collection: 'gallery', path })}
                 onMove={(index, dir) => reorder('gallery', galleryItems, index, dir)}
                 onPromoteCover={(path) => promoteCover('gallery', path)}
                 onTransfer={() => transfer('gallery', 'gallery_hidden')}
@@ -716,7 +728,7 @@ export default function ProjectDualGallery({
                 onSelectAll={() => setSelectedHidden(new Set(hiddenItems.map((i) => i.path)))}
                 onClear={() => setSelectedHidden(new Set())}
                 onUpload={(files) => upload('gallery_hidden', files)}
-                onRemove={(path) => remove('gallery_hidden', path)}
+                onRemove={(path) => setPendingDelete({ collection: 'gallery_hidden', path })}
                 onMove={(index, dir) => reorder('gallery_hidden', hiddenItems, index, dir)}
                 onPromoteCover={(path) => promoteCover('gallery_hidden', path)}
                 onTransfer={() => transfer('gallery_hidden', 'gallery')}
@@ -725,6 +737,19 @@ export default function ProjectDualGallery({
                 busy={busy}
                 progress={progress}
                 inputRef={hiddenInputRef}
+            />
+
+            <ConfirmDeleteModal
+                show={pendingDelete !== null}
+                onCancel={() => setPendingDelete(null)}
+                onConfirm={() => {
+                    if (!pendingDelete) {
+                        return;
+                    }
+                    const { collection, path } = pendingDelete;
+                    setPendingDelete(null);
+                    void remove(collection, path);
+                }}
             />
 
             {posterPrompt && (

@@ -1,3 +1,5 @@
+import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal';
+import { dropZoneClass, useFileDrop } from '@/lib/fileDrop';
 import { useEffect, useRef, useState } from 'react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -56,6 +58,7 @@ function AwardImageUploader({
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -122,6 +125,8 @@ function AwardImageUploader({
         setMessage('Image deleted.');
     };
 
+    const { dragging, dropProps } = useFileDrop((files) => upload(files), busy);
+
     return (
         <div className="rounded-lg border border-slate-200 p-4">
             <div className="mb-2 flex items-center justify-between">
@@ -143,6 +148,12 @@ function AwardImageUploader({
             </div>
             {error && <p className="mb-2 text-xs font-medium text-rose-600">{error}</p>}
             {message && <p className="mb-2 text-xs text-emerald-700">{message}</p>}
+            <div className={`relative rounded-lg ${dropZoneClass(dragging)}`} {...dropProps}>
+                {dragging && (
+                    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/75 text-sm font-medium text-slate-800">
+                        Drop to upload
+                    </div>
+                )}
             {!item ? (
                 <button
                     type="button"
@@ -150,7 +161,7 @@ function AwardImageUploader({
                     onClick={() => inputRef.current?.click()}
                     className="flex h-28 w-full items-center justify-center rounded border border-dashed border-slate-300 text-sm text-slate-500"
                 >
-                    No cover yet — click to upload
+                    Drop an image here or click to upload
                 </button>
             ) : (
                 <div className="max-w-xs overflow-hidden rounded border">
@@ -160,13 +171,22 @@ function AwardImageUploader({
                         <button
                             type="button"
                             className="text-[10px] text-rose-600"
-                            onClick={() => remove()}
+                            onClick={() => setConfirmingDelete(true)}
                         >
                             Remove
                         </button>
                     </div>
                 </div>
             )}
+            </div>
+            <ConfirmDeleteModal
+                show={confirmingDelete}
+                onCancel={() => setConfirmingDelete(false)}
+                onConfirm={() => {
+                    setConfirmingDelete(false);
+                    void remove();
+                }}
+            />
         </div>
     );
 }

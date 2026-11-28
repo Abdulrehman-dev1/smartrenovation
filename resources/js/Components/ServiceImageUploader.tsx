@@ -1,3 +1,5 @@
+import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal';
+import { dropZoneClass, useFileDrop } from '@/lib/fileDrop';
 import { router } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -31,6 +33,7 @@ export default function ServiceImageUploader({
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+    const [deletePath, setDeletePath] = useState<string | null>(null);
     const existingKey = useMemo(() => existing.map((i) => i.path).join('\0'), [existing]);
 
     // Sync from server props only when paths change — not on every new array identity from the parent.
@@ -170,6 +173,7 @@ export default function ServiceImageUploader({
     };
 
     const inputRef = useRef<HTMLInputElement>(null);
+    const { dragging, dropProps } = useFileDrop((files) => upload(files), busy);
     const addLabel = busy
         ? 'Uploading…'
         : !multiple
@@ -208,6 +212,12 @@ export default function ServiceImageUploader({
                     <div className="h-full bg-indigo-600" style={{ width: `${progress}%` }} />
                 </div>
             )}
+            <div className={`relative rounded-lg ${dropZoneClass(dragging)}`} {...dropProps}>
+                {dragging && (
+                    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/75 text-sm font-medium text-slate-800">
+                        Drop to upload
+                    </div>
+                )}
             {items.length === 0 ? (
                 <button
                     type="button"
@@ -215,7 +225,7 @@ export default function ServiceImageUploader({
                     onClick={() => inputRef.current?.click()}
                     className="flex h-28 w-full items-center justify-center rounded border border-dashed border-slate-300 text-sm text-slate-500 hover:border-slate-400 hover:bg-slate-50 disabled:opacity-50"
                 >
-                    No images yet — click to upload
+                    Drop images here or click to upload
                 </button>
             ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
@@ -261,7 +271,7 @@ export default function ServiceImageUploader({
                                     <button
                                         type="button"
                                         className="rounded border border-rose-200 px-1.5 py-0.5 text-[10px] text-rose-600 disabled:opacity-40"
-                                        onClick={() => remove(item.path)}
+                                        onClick={() => setDeletePath(item.path)}
                                         disabled={busy}
                                     >
                                         Remove
@@ -283,6 +293,19 @@ export default function ServiceImageUploader({
                     )}
                 </div>
             )}
+            </div>
+            <ConfirmDeleteModal
+                show={deletePath !== null}
+                onCancel={() => setDeletePath(null)}
+                onConfirm={() => {
+                    if (!deletePath) {
+                        return;
+                    }
+                    const path = deletePath;
+                    setDeletePath(null);
+                    void remove(path);
+                }}
+            />
         </div>
     );
 }

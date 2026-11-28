@@ -1,3 +1,5 @@
+import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal';
+import { dropZoneClass, useFileDrop } from '@/lib/fileDrop';
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -27,6 +29,7 @@ export default function ArticleImageUploader({
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -105,6 +108,7 @@ export default function ArticleImageUploader({
         setMessage('Image deleted.');
     };
 
+    const { dragging, dropProps } = useFileDrop((files) => upload(files), busy);
     const addLabel = busy ? 'Uploading…' : item ? 'Replace' : 'Upload';
 
     return (
@@ -134,6 +138,12 @@ export default function ArticleImageUploader({
                     <div className="h-full bg-indigo-600" style={{ width: `${progress}%` }} />
                 </div>
             )}
+            <div className={`relative rounded-lg ${dropZoneClass(dragging)}`} {...dropProps}>
+                {dragging && (
+                    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/75 text-sm font-medium text-slate-800">
+                        Drop to upload
+                    </div>
+                )}
             {!item ? (
                 <button
                     type="button"
@@ -141,7 +151,7 @@ export default function ArticleImageUploader({
                     onClick={() => inputRef.current?.click()}
                     className="flex h-28 w-full items-center justify-center rounded border border-dashed border-slate-300 text-sm text-slate-500 hover:border-slate-400 hover:bg-slate-50 disabled:opacity-50"
                 >
-                    No cover yet — click to upload
+                    Drop an image here or click to upload
                 </button>
             ) : (
                 <div className="max-w-xs overflow-hidden rounded border border-slate-200">
@@ -153,13 +163,22 @@ export default function ArticleImageUploader({
                         <button
                             type="button"
                             className="rounded border border-rose-200 px-1.5 py-0.5 text-[10px] text-rose-600"
-                            onClick={() => remove()}
+                            onClick={() => setConfirmingDelete(true)}
                         >
                             Remove
                         </button>
                     </div>
                 </div>
             )}
+            </div>
+            <ConfirmDeleteModal
+                show={confirmingDelete}
+                onCancel={() => setConfirmingDelete(false)}
+                onConfirm={() => {
+                    setConfirmingDelete(false);
+                    void remove();
+                }}
+            />
         </div>
     );
 }

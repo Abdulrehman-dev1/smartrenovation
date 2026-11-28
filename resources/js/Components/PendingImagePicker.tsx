@@ -1,3 +1,5 @@
+import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal';
+import { dropZoneClass, useFileDrop } from '@/lib/fileDrop';
 import { useEffect, useId, useRef, useState } from 'react';
 import { GALLERY_ACCEPT, IMAGE_ACCEPT, isImageFile, isVideoFile } from '@/lib/media';
 
@@ -71,6 +73,7 @@ export default function PendingImagePicker({
     const inputRef = useRef<HTMLInputElement>(null);
     const [localError, setLocalError] = useState('');
     const [selected, setSelected] = useState<Set<string>>(new Set());
+    const [removeIndex, setRemoveIndex] = useState<number | null>(null);
     const canTransfer = Boolean(multiple && transferLabel && onTransferSelected);
     const roomEnabled = Boolean(multiple && imageRooms?.length);
     const rooms = imageRooms ?? [];
@@ -155,6 +158,8 @@ export default function PendingImagePicker({
         onChange(value.map((item) => (selected.has(item.id) ? { ...item, room } : item)));
         setSelected(new Set());
     };
+
+    const { dragging, dropProps } = useFileDrop((files) => addFiles(files));
 
     const addLabel = !multiple
         ? value.length
@@ -248,7 +253,12 @@ export default function PendingImagePicker({
                 </div>
             )}
 
-            <div className="p-4">
+            <div className={`relative p-4 ${dropZoneClass(dragging)}`} {...dropProps}>
+                {dragging && (
+                    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/75 text-sm font-medium text-slate-800">
+                        Drop to upload
+                    </div>
+                )}
                 {(error || localError) && (
                     <p className="mb-3 text-xs font-medium text-rose-600">{error || localError}</p>
                 )}
@@ -291,7 +301,7 @@ export default function PendingImagePicker({
                                             showRoom={roomEnabled}
                                             onToggle={() => toggleSelect(item.id)}
                                             onMove={move}
-                                            onRemove={removeAt}
+                                            onRemove={setRemoveIndex}
                                         />
                                     ))}
                                 </div>
@@ -310,6 +320,18 @@ export default function PendingImagePicker({
                     </div>
                 )}
             </div>
+            <ConfirmDeleteModal
+                show={removeIndex !== null}
+                onCancel={() => setRemoveIndex(null)}
+                onConfirm={() => {
+                    if (removeIndex === null) {
+                        return;
+                    }
+                    const index = removeIndex;
+                    setRemoveIndex(null);
+                    removeAt(index);
+                }}
+            />
         </div>
     );
 }

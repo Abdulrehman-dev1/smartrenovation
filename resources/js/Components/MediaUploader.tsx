@@ -1,5 +1,7 @@
+import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal';
+import { dropZoneClass, useFileDrop } from '@/lib/fileDrop';
 import { router } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type MediaItem = {
     id: number;
@@ -37,6 +39,8 @@ export default function MediaUploader({
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const existingKey = useMemo(() => existing.map((i) => String(i.id)).join('\0'), [existing]);
 
     // Sync from server props only when media ids change — not on every new array identity.
@@ -167,6 +171,8 @@ export default function MediaUploader({
         }
     };
 
+    const { dragging, dropProps } = useFileDrop((files) => upload(files), busy);
+
     return (
         <div className="rounded-lg border border-slate-200 bg-white p-4">
             <div className="mb-2 flex items-center justify-between gap-3">
@@ -174,6 +180,7 @@ export default function MediaUploader({
                 <label className="cursor-pointer rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white">
                     {busy ? 'Uploading…' : 'Upload'}
                     <input
+                        ref={inputRef}
                         type="file"
                         className="hidden"
                         accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
@@ -197,7 +204,23 @@ export default function MediaUploader({
                     <div className="h-full bg-indigo-600" style={{ width: `${progress}%` }} />
                 </div>
             )}
+            <div className={`relative rounded-lg ${dropZoneClass(dragging)}`} {...dropProps}>
+                {dragging && (
+                    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/75 text-sm font-medium text-slate-800">
+                        Drop to upload
+                    </div>
+                )}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {items.length === 0 && (
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => inputRef.current?.click()}
+                        className="col-span-full flex h-28 items-center justify-center rounded border border-dashed border-slate-300 text-sm text-slate-500 hover:border-slate-400 hover:bg-slate-50 disabled:opacity-50"
+                    >
+                        Drop images here or click to upload
+                    </button>
+                )}
                 {items.map((item, index) => {
                     const processing = !item.thumb && !item.card;
                     return (
@@ -237,7 +260,7 @@ export default function MediaUploader({
                                     <button
                                         type="button"
                                         className="rounded border border-rose-200 px-1.5 py-0.5 text-[10px] text-rose-600"
-                                        onClick={() => remove(item.id)}
+                                        onClick={() => setDeleteId(item.id)}
                                     >
                                         Delete
                                     </button>
@@ -247,6 +270,19 @@ export default function MediaUploader({
                     );
                 })}
             </div>
+            </div>
+            <ConfirmDeleteModal
+                show={deleteId !== null}
+                onCancel={() => setDeleteId(null)}
+                onConfirm={() => {
+                    if (deleteId === null) {
+                        return;
+                    }
+                    const id = deleteId;
+                    setDeleteId(null);
+                    void remove(id);
+                }}
+            />
         </div>
     );
 }
