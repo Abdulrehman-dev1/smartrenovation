@@ -1,7 +1,7 @@
 import ConfirmDeleteModal from '@/Components/ConfirmDeleteModal';
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { dropZoneClass, useFileDrop } from '@/lib/fileDrop';
+import { dropZoneClass, isReorderDrag, REORDER_DRAG_TYPE, useFileDrop } from '@/lib/fileDrop';
 import {
     GALLERY_ACCEPT,
     IMAGE_ACCEPT,
@@ -39,6 +39,22 @@ function csrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 }
 
+function dropSide(event: { clientX: number; currentTarget: EventTarget }): 'before' | 'after' {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+
+    return event.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
+}
+
+/** Index in the list after removing `from` and inserting relative to `over`. */
+function reorderIndex(from: number, over: number, side: 'before' | 'after'): number {
+    let to = side === 'before' ? over : over + 1;
+    if (from < to) {
+        to -= 1;
+    }
+
+    return to;
+}
+
 function groupByRoom(
     items: ImageItem[],
     imageRooms: string[],
@@ -72,6 +88,7 @@ function GalleryPanel({
     onUpload,
     onRemove,
     onMove,
+    onReorder,
     onPromoteCover,
     onTransfer,
     onAssignRoom,
@@ -92,6 +109,7 @@ function GalleryPanel({
     onUpload: (files: FileList | null) => void;
     onRemove: (path: string) => void;
     onMove: (index: number, direction: -1 | 1) => void;
+    onReorder: (from: number, to: number) => void;
     onPromoteCover: (path: string) => void;
     onTransfer: () => void;
     onAssignRoom: (room: string) => void;
@@ -102,6 +120,16 @@ function GalleryPanel({
 }) {
     const selectedCount = items.filter((i) => selected.has(i.path)).length;
     const { dragging, dropProps } = useFileDrop((files) => onUpload(files), busy);
+    const dragFrom = useRef<number | null>(null);
+    const skipClick = useRef(false);
+    const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
+    const [dropOver, setDropOver] = useState<{ index: number; side: 'before' | 'after' } | null>(null);
+
+    const clearDrag = () => {
+        dragFrom.current = null;
+        setDraggingIndex(null);
+        setDropOver(null);
+    };
     const sections = manageRooms
         ? groupByRoom(items, imageRooms)
         : [{ room: '', items: items.map((item, index) => ({ item, index })) }];
@@ -111,7 +139,9 @@ function GalleryPanel({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
                 <div>
                     <h3 className="text-sm font-semibold text-slate-900">{label}</h3>
-                    <p className="mt-0.5 text-xs text-slate-500">JPEG, PNG, WebP, MP4, or WebM</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                        JPEG, PNG, WebP, MP4, or WebM. Drag a photo onto another to reorder it.
+                    </p>
                 </div>
                 <label className="inline-flex cursor-pointer items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800">
                     {busy ? 'Uploading…' : items.length ? 'Add more' : 'Upload'}
@@ -183,7 +213,32 @@ function GalleryPanel({
                 </div>
             )}
 
-            <div className={`relative p-4 ${dropZoneClass(dragging)}`} {...dropProps}>
+            <div
+                className={`relative p-4 ${dropZoneClass(dragging)}`}
+                onDragEnter={dropProps.onDragEnter}
+                onDragOver={(event) => {
+                    if (isReorderDrag(event)) {
+                        event.preventDefault();
+                        if (event.dataTransfer) {
+                            event.dataTransfer.dropEffect = 'move';
+                        }
+                        return;
+                    }
+                    dropProps.onDragOver(event);
+                }}
+                onDragLeave={dropProps.onDragLeave}
+                onDrop={(event) => {
+                    if (!isReorderDrag(event)) {
+                        dropProps.onDrop(event);
+                        return;
+                    }
+                    if ((event.target as HTMLElement).closest('[data-gallery-card]')) {
+                        return;
+                    }
+                    event.preventDefault();
+                    clearDrag();
+                }}
+            >
                 {dragging && (
                     <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/75 text-sm font-medium text-slate-800">
                         Drop to upload
@@ -227,12 +282,70 @@ function GalleryPanel({
                                         return (
                                             <div
                                                 key={item.path}
-                                                className={`group overflow-hidden rounded-xl border bg-white transition ${
+                                                data-gallery-card
+                                                draggable={!busy}
+                                                onDragStart={(event) => {
+                                                    const target = event.target as HTMLElement;
+                                                    if (target.closest('button, a, input, label')) {
+                                                        event.preventDefault();
+                                                        return;
+                                                    }
+                                                    dragFrom.current = index;
+                                                    skipClick.current = true;
+                                                    setDraggingIndex(index);
+                                                    event.dataTransfer.effectAllowed = 'move';
+                                                    event.dataTransfer.setData(REORDER_DRAG_TYPE, String(index));
+                                                    event.dataTransfer.setData('text/plain', item.path);
+                                                    event.stopPropagation();
+                                                }}
+                                                onDragOver={(event) => {
+                                                    if (dragFrom.current === null || busy) {
+                                                        return;
+                                                    }
+                                                    event.preventDefault();
+                                                    event.stopPropagation();
+                                                    event.dataTransfer.dropEffect = 'move';
+                                                    const side = dropSide(event);
+                                                    setDropOver((prev) =>
+                                                        prev?.index === index && prev.side === side ? prev : { index, side },
+                                                    );
+                                                }}
+                                                onDrop={(event) => {
+                                                    if (dragFrom.current === null) {
+                                                        return;
+                                                    }
+                                                    event.preventDefault();
+                                                    event.stopPropagation();
+                                                    const from = dragFrom.current;
+                                                    const to = reorderIndex(from, index, dropSide(event));
+                                                    clearDrag();
+                                                    if (from !== to) {
+                                                        onReorder(from, to);
+                                                    }
+                                                }}
+                                                onDragEnd={() => {
+                                                    clearDrag();
+                                                    window.setTimeout(() => {
+                                                        skipClick.current = false;
+                                                    }, 0);
+                                                }}
+                                                className={`group relative cursor-grab overflow-hidden rounded-xl border bg-white transition active:cursor-grabbing ${
+                                                    draggingIndex === index ? 'opacity-40' : ''
+                                                } ${
                                                     isSelected
                                                         ? 'border-slate-900 ring-2 ring-slate-900/15'
                                                         : 'border-slate-200 hover:border-slate-300'
+                                                } ${
+                                                    dropOver?.index === index ? 'ring-2 ring-indigo-500' : ''
                                                 }`}
                                             >
+                                                {dropOver?.index === index && (
+                                                    <span
+                                                        className={`pointer-events-none absolute inset-y-0 z-20 w-1.5 bg-indigo-600 ${
+                                                            dropOver.side === 'before' ? 'left-0' : 'right-0'
+                                                        }`}
+                                                    />
+                                                )}
                                                 <div className="relative aspect-square bg-slate-100">
                                                     <label className="absolute left-2 top-2 z-10 inline-flex size-6 cursor-pointer items-center justify-center rounded-md bg-white/95 shadow-sm ring-1 ring-slate-200/80">
                                                         <input
@@ -253,8 +366,11 @@ function GalleryPanel({
                                                                 <img
                                                                     src={item.poster_url}
                                                                     alt={item.name}
-                                                                    className="h-full w-full cursor-pointer object-cover"
-                                                                    onClick={() => onToggle(item.path)}
+                                                                    draggable={false}
+                                                                    className="h-full w-full cursor-grab object-cover"
+                                                                    onClick={() => {
+                                                                        if (!skipClick.current) onToggle(item.path);
+                                                                    }}
                                                                 />
                                                             ) : (
                                                                 <video
@@ -262,10 +378,13 @@ function GalleryPanel({
                                                                     muted
                                                                     playsInline
                                                                     preload="metadata"
-                                                                    className="h-full w-full cursor-pointer object-cover"
+                                                                    draggable={false}
+                                                                    className="h-full w-full cursor-grab object-cover"
                                                                     ref={paintVideoThumbnail}
                                                                     onLoadedMetadata={(e) => paintVideoThumbnail(e.currentTarget)}
-                                                                    onClick={() => onToggle(item.path)}
+                                                                    onClick={() => {
+                                                                        if (!skipClick.current) onToggle(item.path);
+                                                                    }}
                                                                 />
                                                             )}
                                                             <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -283,8 +402,11 @@ function GalleryPanel({
                                                         <img
                                                             src={item.url}
                                                             alt={item.name}
-                                                            className="h-full w-full cursor-pointer object-cover"
-                                                            onClick={() => onToggle(item.path)}
+                                                            draggable={false}
+                                                            className="h-full w-full cursor-grab object-cover"
+                                                            onClick={() => {
+                                                                        if (!skipClick.current) onToggle(item.path);
+                                                                    }}
                                                         />
                                                     )}
                                                 </div>
@@ -534,11 +656,16 @@ export default function ProjectDualGallery({
     };
 
     const reorder = async (collection: 'gallery' | 'gallery_hidden', items: ImageItem[], index: number, direction: -1 | 1) => {
-        const target = index + direction;
-        if (target < 0 || target >= items.length) return;
+        await moveItem(collection, items, index, index + direction);
+    };
+
+    const moveItem = async (collection: 'gallery' | 'gallery_hidden', items: ImageItem[], from: number, to: number) => {
+        if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) {
+            return;
+        }
         const next = [...items];
-        const [item] = next.splice(index, 1);
-        next.splice(target, 0, item);
+        const [item] = next.splice(from, 1);
+        next.splice(to, 0, item);
         if (collection === 'gallery') setGalleryItems(next);
         else setHiddenItems(next);
 
@@ -702,6 +829,7 @@ export default function ProjectDualGallery({
                 onUpload={(files) => upload('gallery', files)}
                 onRemove={(path) => setPendingDelete({ collection: 'gallery', path })}
                 onMove={(index, dir) => reorder('gallery', galleryItems, index, dir)}
+                onReorder={(from, to) => moveItem('gallery', galleryItems, from, to)}
                 onPromoteCover={(path) => promoteCover('gallery', path)}
                 onTransfer={() => transfer('gallery', 'gallery_hidden')}
                 onAssignRoom={(room) => assignRoom('gallery', selectedGallery, room)}
@@ -730,6 +858,7 @@ export default function ProjectDualGallery({
                 onUpload={(files) => upload('gallery_hidden', files)}
                 onRemove={(path) => setPendingDelete({ collection: 'gallery_hidden', path })}
                 onMove={(index, dir) => reorder('gallery_hidden', hiddenItems, index, dir)}
+                onReorder={(from, to) => moveItem('gallery_hidden', hiddenItems, from, to)}
                 onPromoteCover={(path) => promoteCover('gallery_hidden', path)}
                 onTransfer={() => transfer('gallery_hidden', 'gallery')}
                 onAssignRoom={(room) => assignRoom('gallery_hidden', selectedHidden, room)}

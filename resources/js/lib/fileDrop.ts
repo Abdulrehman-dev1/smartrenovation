@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState, type DragEventHandler } from 'react';
 
-function dragHasFiles(event: Parameters<DragEventHandler>[0]): boolean {
+export const REORDER_DRAG_TYPE = 'application/x-gallery-reorder';
+
+type DragEvent = Parameters<DragEventHandler>[0];
+
+export function isReorderDrag(event: DragEvent): boolean {
+    const types = event.dataTransfer?.types;
+    if (!types) {
+        return false;
+    }
+
+    return Array.from(types).includes(REORDER_DRAG_TYPE);
+}
+
+function dragHasFiles(event: DragEvent): boolean {
     const types = event.dataTransfer?.types;
     if (!types) {
         return false;
@@ -23,7 +36,7 @@ export function useFileDrop(onFiles: (files: FileList) => void, disabled = false
     }, [disabled]);
 
     const onDragEnter: DragEventHandler = (event) => {
-        if (disabled || !dragHasFiles(event)) {
+        if (disabled || isReorderDrag(event) || !dragHasFiles(event)) {
             return;
         }
 
@@ -33,7 +46,7 @@ export function useFileDrop(onFiles: (files: FileList) => void, disabled = false
     };
 
     const onDragOver: DragEventHandler = (event) => {
-        if (disabled || !dragHasFiles(event)) {
+        if (disabled || isReorderDrag(event) || !dragHasFiles(event)) {
             return;
         }
 
@@ -42,7 +55,7 @@ export function useFileDrop(onFiles: (files: FileList) => void, disabled = false
     };
 
     const onDragLeave: DragEventHandler = (event) => {
-        if (disabled || !dragHasFiles(event)) {
+        if (disabled || isReorderDrag(event) || !dragHasFiles(event)) {
             return;
         }
 
@@ -54,6 +67,10 @@ export function useFileDrop(onFiles: (files: FileList) => void, disabled = false
     };
 
     const onDrop: DragEventHandler = (event) => {
+        if (isReorderDrag(event)) {
+            return;
+        }
+
         event.preventDefault();
         event.stopPropagation();
         depth.current = 0;
