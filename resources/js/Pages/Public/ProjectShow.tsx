@@ -167,7 +167,7 @@ export default function ProjectShow({ project, next, previewDraft, seo }: Props)
                         <span className="eyebrow">Let&apos;s talk</span>
                         <h2 className="cta-band__title">Like What You See?</h2>
                         <p className="cta-band__sub">
-                            Let&apos;s discuss your space — design, build and automation, held by one studio.
+                            Let&apos;s discuss your space — design, build and automation, from first sketch to handover.
                         </p>
                         <div className="cta-band__actions">
                             <a className={`btn btn--wa ${WA_TRACK_CLASS}`} href={whatsappLink} target="_blank" rel="noopener">

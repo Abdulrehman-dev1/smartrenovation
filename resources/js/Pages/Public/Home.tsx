@@ -56,11 +56,11 @@ export default function Home({
 
     return (
         <PublicLayout>
-            <Head title="Smart Renovation — Design & Build Studio in Dubai">
+            <Head title="Smart Renovation — Design & Build in Dubai">
                 <meta
                     head-key="description"
                     name="description"
-                    content="Italian craftsmanship in Dubai — turnkey renovation and fit-out, held by one studio from design to handover."
+                    content="Italian craftsmanship in Dubai — turnkey renovation and fit-out, from design through to handover."
                 />
                 {seoJsonLd ? (
                     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: seoJsonLd }} />

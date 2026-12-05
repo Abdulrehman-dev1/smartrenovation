@@ -1,7 +1,7 @@
 {
   "/": {
     "title": "Smart Renovation — Reinventing Properties Since 1970",
-    "description": "Top-tier renovation and smart-home fit-out across Dubai. Design, build and automation held by one studio."
+    "description": "Top-tier renovation and smart-home fit-out across Dubai. Design, build and automation from one team."
   },
   "/works": {
     "title": "Smart Renovation — Our Work",
@@ -9,7 +9,7 @@
   },
   "/services": {
     "title": "Our Services — Smart Renovation Dubai",
-    "description": "Design, build and fit-out services across Dubai: interior fit-out, villa & home renovation, kitchens, landscape, office and retail interiors — held by one studio."
+    "description": "Design, build and fit-out services across Dubai: interior fit-out, villa and home renovation, kitchens, landscape, office and retail interiors."
   },
   "/collection": {
     "title": "Collection — Smart Renovation Dubai",
@@ -21,7 +21,7 @@
   },
   "/about": {
     "title": "Smart Renovation — About Us & Team",
-    "description": "50+ years of European design and renovation in Dubai. Meet the studio and the team behind Smart Renovation."
+    "description": "50+ years of European design and renovation in Dubai. Meet the team behind Smart Renovation."
   },
   "/thank-you-gdn": {
     "title": "Thank You — Smart Renovation",
@@ -29,7 +29,7 @@
   },
   "/smart-renovation-residential": {
     "title": "Smart Renovation | Design & Fit-Out Company Dubai UAE",
-    "description": "Smart Renovation is the leading Renovation, Design and Fit-Out Company in Dubai, providing All-In-One Service with Integrity. Call us at +971 56 790 7213",
+    "description": "Smart Renovation is the leading Renovation, Design and Fit-Out Company in Dubai, providing All-In-One Service with Integrity. Call us at +971 56 411 6390",
     "image": "/assets/img/landing/residential/hero.jpg"
   }
 }

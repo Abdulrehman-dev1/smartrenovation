@@ -28,7 +28,7 @@ export default function Services({ services }: Props) {
                         Our <em>Services</em>.
                     </h1>
                     <p className="works-intro__lead reveal in" data-delay="2">
-                        One studio for design and build — to deliver your turnkey renovation.
+                        Design and build, delivered as one turnkey renovation.
                     </p>
                 </section>
 

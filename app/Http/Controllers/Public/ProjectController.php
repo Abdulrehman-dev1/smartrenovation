@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Services\SeoBuilder;
+use App\Support\ProjectTaxonomy;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -62,7 +63,11 @@ class ProjectController extends Controller
                 'subtitle' => $project->subtitle,
                 'description' => $descriptionText,
                 'description_html' => $descriptionHtml,
-                'location' => $project->location?->name,
+                'location' => ProjectTaxonomy::publicLocationLabel(
+                    $project->location?->name,
+                    $project->slug,
+                    $project->name,
+                ),
                 'type' => $project->category?->type_label,
                 'rooms' => $project->rooms,
                 'cover' => $project->coverUrl(),
@@ -72,7 +77,11 @@ class ProjectController extends Controller
             'next' => $next ? [
                 'slug' => $next->slug,
                 'name' => $next->name,
-                'location' => $next->location?->name,
+                'location' => ProjectTaxonomy::publicLocationLabel(
+                    $next->location?->name,
+                    $next->slug,
+                    $next->name,
+                ),
                 'cover' => $next->coverUrl(),
             ] : null,
             'previewDraft' => $isDraftPreview,

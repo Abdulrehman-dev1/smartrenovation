@@ -20,7 +20,7 @@ class ReviewSeeder extends Seeder
             ],
             [
                 'star' => 5,
-                'review' => 'Beautiful craftsmanship and clear communication throughout. One studio handled everything end to end.',
+                'review' => 'Beautiful craftsmanship and clear communication throughout. One team handled everything end to end.',
                 'name' => 'Ahmed K.',
                 'location' => 'Emirates Hills',
                 'from' => 'Google',
@@ -64,7 +64,7 @@ class ReviewSeeder extends Seeder
             Review::query()->updateOrCreate(
                 [
                     'name' => $row['name'],
-                    'review' => $row['review'],
+                    'location' => $row['location'],
                 ],
                 $row
             );

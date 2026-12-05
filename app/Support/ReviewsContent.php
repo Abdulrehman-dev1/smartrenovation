@@ -16,7 +16,7 @@ class ReviewsContent
         $rating = is_numeric($ratingRaw) ? (float) $ratingRaw : 4.8;
 
         return [
-            'heading' => (string) Setting::get('reviews_heading', 'What Clients Say.'),
+            'heading' => self::heading((string) Setting::get('reviews_heading', 'What Clients Say.')),
             'rating' => $rating,
             'googleLabel' => (string) Setting::get('reviews_google_label', 'Verified Google Reviews'),
             'googleUrl' => (string) Setting::get(
@@ -24,6 +24,16 @@ class ReviewsContent
                 'https://www.google.com/maps/search/Smart+Renovation+Dubai'
             ),
         ];
+    }
+
+    public static function heading(string $stored): string
+    {
+        $heading = trim($stored);
+        if ($heading === '' || preg_match('/^what\s+our\s+clients\s+say\.?$/i', $heading) === 1) {
+            return 'What Clients Say.';
+        }
+
+        return $heading;
     }
 
     /**
@@ -35,7 +45,16 @@ class ReviewsContent
             ->published()
             ->latest('id')
             ->get()
-            ->map(fn (Review $review) => $review->toPublicCard())
+            ->map(function (Review $review): array {
+                $card = $review->toPublicCard();
+                $card['text'] = str_replace(
+                    'One studio handled everything',
+                    'One team handled everything',
+                    $card['text']
+                );
+
+                return $card;
+            })
             ->values()
             ->all();
     }

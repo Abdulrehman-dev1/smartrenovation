@@ -181,6 +181,41 @@ class ProjectTaxonomy
     }
 
     /**
+     * Public location label. Duplicate spellings and building names fold into the
+     * works filter community. Service names stored as locations are omitted
+     * unless the project title resolves a real place.
+     */
+    public static function publicLocationLabel(?string $locationName, ?string $slug = null, ?string $title = null): ?string
+    {
+        $community = self::resolveWorksCommunity($locationName, $slug, $title);
+        if (is_string($community) && $community !== '') {
+            return $community;
+        }
+
+        $raw = is_string($locationName) ? trim($locationName) : '';
+        if ($raw === '' || self::isServiceLocation($raw)) {
+            return null;
+        }
+
+        return $raw;
+    }
+
+    public static function isServiceLocation(string $name): bool
+    {
+        $key = mb_strtolower(trim($name));
+
+        return in_array($key, [
+            'villa renovation',
+            'apartment renovation',
+            'apartment renovation (unfurnished)',
+            'bathroom renovation',
+            'kitchen renovation',
+            'home renovation',
+            'penthouse renovation',
+        ], true);
+    }
+
+    /**
      * Location IDs that belong to a works filter community (or Other Communities).
      *
      * @return list<int>

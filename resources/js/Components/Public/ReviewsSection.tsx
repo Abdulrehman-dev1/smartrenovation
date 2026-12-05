@@ -12,7 +12,7 @@ const FALLBACK_REVIEWS = [
         rating: 5,
     },
     {
-        text: 'Beautiful craftsmanship and clear communication throughout. One studio handled everything end to end.',
+        text: 'Beautiful craftsmanship and clear communication throughout. One team handled everything end to end.',
         who: 'Ahmed K.',
         where: 'Emirates Hills · Google',
         rating: 5,

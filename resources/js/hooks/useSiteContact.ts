@@ -4,10 +4,10 @@ import type { SiteContact } from '@/types';
 export type { SiteContact };
 
 const defaults: SiteContact = {
-    phone: '+971 56 790 7213',
-    callLink: 'tel:+971567907213',
-    whatsapp: '971567907213',
-    whatsappLink: 'https://wa.me/971567907213',
+    phone: '+971 56 411 6390',
+    callLink: 'tel:+971564116390',
+    whatsapp: '971564116390',
+    whatsappLink: 'https://wa.me/971564116390',
     email: 'info@smartrenovation.ae',
     address: '',
     instagram: '',

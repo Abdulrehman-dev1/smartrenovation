@@ -115,7 +115,11 @@ class WorksController extends Controller
                             'slug' => $project->slug,
                             'name' => $project->name,
                             'category' => $project->category?->slug,
-                            'location' => $project->location?->name,
+                            'location' => ProjectTaxonomy::publicLocationLabel(
+                                $project->location?->name,
+                                $project->slug,
+                                $project->name,
+                            ),
                         ])
                         ->filter(fn (array $photo) => filled($photo['url']));
                 })
@@ -126,7 +130,11 @@ class WorksController extends Controller
                 'id' => $project->id,
                 'slug' => $project->slug,
                 'name' => $project->name,
-                'location' => $project->location?->name,
+                'location' => ProjectTaxonomy::publicLocationLabel(
+                    $project->location?->name,
+                    $project->slug,
+                    $project->name,
+                ),
                 'type' => $project->category?->type_label,
                 'category' => $project->category?->slug,
                 'subtitle' => $project->subtitle,
