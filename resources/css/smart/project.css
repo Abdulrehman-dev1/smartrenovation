@@ -18,11 +18,12 @@
 .project-meta__col{display:flex;flex-direction:column;gap:8px;font-size:16px;color:var(--ink);font-weight:300;}
 .project-meta__label{font-family:var(--font-ui);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);}
 .project-share{display:flex;flex-wrap:wrap;gap:8px;}
+.smart-site button.project-share__btn,
 .project-share__btn{
-  font-family:var(--font-ui);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ink);border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:999px;cursor:pointer;
+  font-family:var(--font-ui);font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+  font-weight:600;color:var(--ink);border:none;background:none;padding:0;border-radius:0;cursor:pointer;
 }
-.project-share__btn:hover{border-color:var(--ink);}
+.project-share__btn:hover{color:var(--muted);}
 .project-share__note{font-size:12px;color:var(--muted);}
 
 /* ---------- COVER + GALLERY (one continuous photo block, landing-style gaps) ---------- */
