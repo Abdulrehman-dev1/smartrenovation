@@ -279,7 +279,7 @@ export default function Works({ projects, roomPhotos, filters, taxonomy }: Props
                 <section className="works-intro">
                     <span className="eyebrow reveal">Selected work</span>
                     <h1 className="works-intro__title reveal" data-delay="1">
-                        Our Work, <em>Across Dubai.</em>
+                        Bespoke work <em>across Dubai and Italy</em>
                     </h1>
                     <p className="works-intro__lead reveal" data-delay="2">
                         Design and fit-out across the best communities — turnkey.

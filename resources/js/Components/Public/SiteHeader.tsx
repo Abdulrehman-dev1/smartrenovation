@@ -40,9 +40,12 @@ export default function SiteHeader() {
                     ))}
                 </nav>
 
-                <Link className="brand" href="/" aria-label="Smart Renovation">
+                <Link className="brand" href="/" aria-label="Smart Renovation — beyond simple fit-out">
                     <img className="brand__icon" src="/assets/img/brand/favicon.png" alt="" />
-                    <span className="brand__word">Smart Renovation</span>
+                    <span className="brand__lockup">
+                        <span className="brand__word">Smart Renovation</span>
+                        <span className="brand__tag">beyond simple fit-out</span>
+                    </span>
                 </Link>
 
                 <nav className="site-nav site-nav--right">
