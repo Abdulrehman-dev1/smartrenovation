@@ -26,9 +26,9 @@ export default function HeroVideo() {
             loop
             playsInline
             preload="auto"
-            poster="/assets/video/hero1-img.png"
+            poster="/assets/video/hero1-img.png?v=20261210"
         >
-            <source src="/assets/video/hero1.mp4" type="video/mp4" />
+            <source src="/assets/video/hero1.mp4?v=20261210" type="video/mp4" />
         </video>
     );
 }
