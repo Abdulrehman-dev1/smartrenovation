@@ -42,13 +42,6 @@
 .hero--stacked .hero__title{color:var(--ink);text-shadow:none;margin:16px 0 30px;}
 .hero--stacked .hero__cta{justify-content:center;}
 
-/* Brushed Italian tricolor — a single dry-brush stroke on the hero still */
-.flag-splash{
-  position:absolute;z-index:2;left:clamp(28px,4vw,56px);bottom:clamp(36px,7%,52px);
-  width:clamp(200px,26vw,320px);height:auto;transform:rotate(-6deg);
-  pointer-events:none;
-}
-
 /* clearly visible scroll cue */
 .hero__scroll{
   position:absolute;left:50%;bottom:clamp(22px,3.5vh,36px);transform:translateX(-50%);z-index:3;

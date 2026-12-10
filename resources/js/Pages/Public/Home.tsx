@@ -71,22 +71,6 @@ export default function Home({
                 <section className="hero hero--stacked">
                     <div className="hero__media reveal-img in">
                         <HeroVideo />
-                        <svg className="flag-splash" viewBox="0 0 420 78" aria-hidden="true">
-                            <defs>
-                                <filter id="flag-brush" x="-6%" y="-35%" width="112%" height="170%" colorInterpolationFilters="sRGB">
-                                    <feTurbulence type="fractalNoise" baseFrequency="0.8 0.35" numOctaves="2" seed="8" result="bristle" />
-                                    <feDisplacementMap in="SourceGraphic" in2="bristle" scale="5" xChannelSelector="R" yChannelSelector="G" />
-                                </filter>
-                            </defs>
-                            <g filter="url(#flag-brush)">
-                                <rect x="8" y="28" width="132" height="18" fill="#009246" />
-                                <rect x="140" y="28" width="132" height="18" fill="#f7f6f2" />
-                                <rect x="272" y="28" width="136" height="18" fill="#ce2b37" />
-                                <path d="M16 24h112" fill="none" stroke="#009246" strokeWidth="1.5" strokeLinecap="round" opacity=".4" />
-                                <path d="M148 23h112" fill="none" stroke="#f7f6f2" strokeWidth="1.4" strokeLinecap="round" opacity=".5" />
-                                <path d="M280 24h116" fill="none" stroke="#ce2b37" strokeWidth="1.5" strokeLinecap="round" opacity=".4" />
-                            </g>
-                        </svg>
                     </div>
                     <div className="hero__content">
                         <span className="hero__eyebrow reveal in" data-delay="1">
