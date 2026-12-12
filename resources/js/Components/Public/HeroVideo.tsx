@@ -1,34 +1,67 @@
 import { useEffect, useRef } from 'react';
 
+const HERO_SRC = '/assets/video/hero1.mp4?v=20261212';
+const HERO_POSTER = '/assets/video/hero1-img.jpg?v=20261212';
+
 export default function HeroVideo() {
     const ref = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
-        const v = ref.current;
-        if (!v) return;
-        v.muted = true;
-        v.defaultMuted = true;
-        const tryPlay = () => {
-            const p = v.play();
-            if (p && p.catch) p.catch(() => {});
+        const video = ref.current;
+        if (!video) {
+            return;
+        }
+
+        let started = false;
+
+        const start = () => {
+            if (started) {
+                return;
+            }
+            started = true;
+            video.muted = true;
+            video.defaultMuted = true;
+            video.src = HERO_SRC;
+
+            const tryPlay = () => {
+                const pending = video.play();
+                if (pending && typeof pending.catch === 'function') {
+                    pending.catch(() => {});
+                }
+            };
+
+            video.addEventListener('loadeddata', tryPlay, { once: true });
+            video.load();
         };
-        tryPlay();
-        v.addEventListener('loadeddata', tryPlay, { once: true });
-        return () => v.removeEventListener('loadeddata', tryPlay);
+
+        if (!('IntersectionObserver' in window)) {
+            start();
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    start();
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '240px 0px' },
+        );
+        observer.observe(video);
+
+        return () => observer.disconnect();
     }, []);
 
     return (
         <video
             ref={ref}
             className="hero__video"
-            autoPlay
             muted
             loop
             playsInline
-            preload="auto"
-            poster="/assets/video/hero1-img.png?v=20261210"
-        >
-            <source src="/assets/video/hero1.mp4?v=20261210" type="video/mp4" />
-        </video>
+            preload="none"
+            poster={HERO_POSTER}
+        />
     );
 }
