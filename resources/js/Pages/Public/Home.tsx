@@ -37,6 +37,11 @@ const PROCESS = [
         name: 'Delivery Stage',
         desc: 'One team runs the build end to end, from demolition to finishes, monitored daily — then deep-cleaned, quality-checked and handed over.',
     },
+    {
+        no: '04',
+        name: 'Support Stage',
+        desc: 'We stand behind our work with our responsive support so your space stays effortless long after handover.',
+    },
 ];
 
 export default function Home({
